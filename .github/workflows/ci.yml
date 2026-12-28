@@ -36,6 +36,12 @@ jobs:
         working-directory: ${{ runner.temp }}
         shell: bash
         run: |
-          python -m pip install --no-index --no-deps --find-links wheels netblock-validator
+          pip_cmd=(python -m pip)
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            # Windows console launcher creation can load the ZIP codec late on
+            # Python 3.15. Load it before pip starts its guarded install phase.
+            pip_cmd=(python -c 'import encodings.cp437, runpy; runpy.run_module("pip", run_name="__main__", alter_sys=True)')
+          fi
+          "${pip_cmd[@]}" install --no-index --no-deps --find-links wheels netblock-validator
           netblock-validator --version
           netblock-validator "$GITHUB_WORKSPACE/examples/clean.txt"
