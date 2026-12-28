@@ -6,14 +6,15 @@ Runs offline on Python 3.11 or later, with no runtime dependencies. It reads loc
 
 ## Install and check a list
 
-Use a Python 3.11+ virtual environment. Install the tagged version from GitHub with Git available, or use the [PyPI project](https://pypi.org/project/netblock-validator/) once the distribution is available there. Replace `hosts.txt` with your own local file.
+Install [NetBlock Validator from PyPI](https://pypi.org/project/netblock-validator/) in a Python 3.11+ virtual environment. Replace `hosts.txt` with your local blocklist.
 
 ```sh
-python -m pip install "netblock-validator @ git+https://github.com/Kswami3/netblock-validator.git@v0.1.0"
+python -m pip install netblock-validator
+netblock-validator --version
 netblock-validator hosts.txt --strict
 ```
 
-For the PyPI distribution, the equivalent install command is `python -m pip install netblock-validator==0.1.0`.
+To reproduce [release 0.1.0](https://pypi.org/project/netblock-validator/0.1.0/), use `python -m pip install netblock-validator==0.1.0`.
 
 To try the bundled examples without installing a package, clone the [source repository](https://github.com/Kswami3/netblock-validator). From the root of the checkout, compare the two sample releases.
 
