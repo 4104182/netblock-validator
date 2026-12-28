@@ -1,5 +1,9 @@
 name: NetBlock Validator
 description: Validate a local DNS blocklist and optionally compare it with a baseline.
+author: Kswami3
+branding:
+  icon: shield
+  color: blue
 inputs:
   candidate:
     description: Workspace-relative path to the list to check.

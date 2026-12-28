@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 · Unreleased
+## 0.1.0 · 2026-12-28
 
 - Check plain domains, hosts aliases, Adblock domain rules and exceptions, and Shadowrocket reject rules.
 - Identify public suffixes, protected services, duplicate entries and contradictory exceptions offline.

@@ -20,6 +20,12 @@ classifiers = [
     "Topic :: Internet :: Name Service (DNS)",
 ]
 
+[project.urls]
+Homepage = "https://github.com/Kswami3/netblock-validator"
+Source = "https://github.com/Kswami3/netblock-validator"
+Issues = "https://github.com/Kswami3/netblock-validator/issues"
+Changelog = "https://github.com/Kswami3/netblock-validator/blob/main/CHANGELOG.md"
+
 [project.scripts]
 netblock-validator = "netblock_validator.cli:main"
 

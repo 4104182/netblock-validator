@@ -4,9 +4,18 @@
 
 Runs offline on Python 3.11 or later, with no runtime dependencies. It reads local files or standard input. It never starts a server, updates DNS, installs certificates or changes your lists.
 
-## Try it in one minute
+## Install and check a list
 
-From the root of this checkout, compare the two sample releases.
+Use a Python 3.11+ virtual environment. Install the tagged version from GitHub with Git available, or use the [PyPI project](https://pypi.org/project/netblock-validator/) once the distribution is available there. Replace `hosts.txt` with your own local file.
+
+```sh
+python -m pip install "netblock-validator @ git+https://github.com/Kswami3/netblock-validator.git@v0.1.0"
+netblock-validator hosts.txt --strict
+```
+
+For the PyPI distribution, the equivalent install command is `python -m pip install netblock-validator==0.1.0`.
+
+To try the bundled examples without installing a package, clone the [source repository](https://github.com/Kswami3/netblock-validator). From the root of the checkout, compare the two sample releases.
 
 ```sh
 python -m netblock_validator examples/clean.txt --baseline examples/baseline.txt --strict
@@ -83,7 +92,7 @@ Hosts markers are `0.0.0.0`, `127.0.0.1`, `::`, `::1`, `0` and `255.255.255.255`
 
 - **Errors** include malformed names or rules, conflicting blocks and exceptions for the same name, a list with no accepted blocks, and breaches of either comparison limit. Broad rules covering a public suffix fail even when written as exceptions.
 - **Warnings** include duplicate names on the same side, unsupported filter syntax, and hosts redirects. URL patterns, rule modifiers, cosmetic filters and non-reject routes are outside the supported subset. Conditional directives are flagged and lines inside them are evaluated individually. Use strict mode when unsupported syntax should stop the build.
-- **Protection** covers the bundled [Public Suffix List](NOTICE.md), including private registrations, plus [selected essential hosts, subtrees and shared service roots](netblock_validator/_protected.py). The snapshot can age. Review it when releasing. A passing check cannot guarantee every service will work.
+- **Protection** covers the bundled [Public Suffix List](https://github.com/Kswami3/netblock-validator/blob/v0.1.0/NOTICE.md), including private registrations, plus [selected essential hosts, subtrees and shared service roots](https://github.com/Kswami3/netblock-validator/blob/v0.1.0/netblock_validator/_protected.py). The snapshot can age. Review it when releasing. A passing check cannot guarantee every service will work.
 - **Counting** uses distinct accepted block names. Conflicts and rejected names are excluded. Exceptions are counted separately. The comparison checks names, so it does not simulate engine-specific subdomain matching, precedence or traffic. A baseline with errors prevents comparison and fails validation.
 - **Limits** are 64 MiB per list, 64 KiB per line including line endings, and one million distinct accepted names per list. Use UTF-8 with an optional initial BOM. Reports may contain names and up to five added and removed examples. Keep reports from private lists out of public logs.
 
@@ -107,23 +116,23 @@ Strings are list contents. For large inputs, pass open text files or other itera
 
 ## GitHub Actions
 
-The [composite action](action.yml) needs Bash and Python 3.11+ available as `python`. The [CI workflow](.github/workflows/ci.yml) demonstrates checkout, Python setup and the local action on Windows and Ubuntu.
+The [composite action](https://github.com/Kswami3/netblock-validator/blob/v0.1.0/action.yml) needs Bash and Python 3.11+ available as `python`. The [CI workflow](https://github.com/Kswami3/netblock-validator/blob/v0.1.0/.github/workflows/ci.yml) demonstrates checkout, Python setup and the local action on Windows and Ubuntu.
 
-After those setup steps, this step runs inside the validator repository.
+In your repository, add a step after checkout and Python setup. Change the candidate and baseline to files in your workspace. For the first check of a list, omit `baseline` and the two percentage limits.
 
 ```yaml
 - name: Validate the proposed list
-  uses: ./
+  uses: Kswami3/netblock-validator@v0.1.0
   with:
-    candidate: examples/clean.txt
-    baseline: examples/baseline.txt
+    candidate: lists/hosts.txt
+    baseline: lists/previous.txt
     max-drop: "10"
     max-removed: "20"
     strict: "true"
     format: text
 ```
 
-In a different repository, replace `./` with the published action's owner and repository pinned to a reviewed full commit SHA. Use paths relative to that checkout. Links resolving outside it and parent-directory references are rejected. The action writes to the job log and fails the step on nonzero exit. Use the CLI directly to save a standalone JSON document. Use read-only repository permissions and avoid exposing secrets to untrusted pull requests.
+For a reproducible build, replace `v0.1.0` with the full reviewed commit SHA. The action runs the code at that revision without installing a PyPI package. Use paths relative to that checkout. Links resolving outside it and parent-directory references are rejected. The action writes to the job log and fails the step on nonzero exit. Use the CLI directly to save a standalone JSON document. Use read-only repository permissions and avoid exposing secrets to untrusted pull requests.
 
 ## Development
 
@@ -131,6 +140,6 @@ In a different repository, replace `./` with the published action's owner and re
 python -m unittest discover -s tests -v
 ```
 
-See [contributing](CONTRIBUTING.md) for fixture guidance and [security reporting](SECURITY.md) for private disclosures.
+See [contributing](https://github.com/Kswami3/netblock-validator/blob/v0.1.0/CONTRIBUTING.md) for fixture guidance and [security reporting](https://github.com/Kswami3/netblock-validator/blob/v0.1.0/SECURITY.md) for private disclosures.
 
-Code is [MIT licensed](LICENSE). The included Public Suffix List retains its [MPL 2.0 license](MPL-2.0.txt). See [sources and snapshot details](NOTICE.md).
+Code is [MIT licensed](https://github.com/Kswami3/netblock-validator/blob/v0.1.0/LICENSE). The included Public Suffix List retains its [MPL 2.0 license](https://github.com/Kswami3/netblock-validator/blob/v0.1.0/MPL-2.0.txt). See [sources and snapshot details](https://github.com/Kswami3/netblock-validator/blob/v0.1.0/NOTICE.md).
