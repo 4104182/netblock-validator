@@ -1,0 +1,4 @@
+* text=auto eol=lf
+netblock_validator/public_suffix_list.dat -text
+MPL-2.0.txt -text
+*.png binary

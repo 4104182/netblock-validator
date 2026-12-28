@@ -1,0 +1,39 @@
+name: NetBlock Validator
+description: Validate a local DNS blocklist and optionally compare it with a baseline.
+inputs:
+  candidate:
+    description: Workspace-relative path to the list to check.
+    required: true
+  baseline:
+    description: Workspace-relative path to the previous list.
+    required: false
+    default: ""
+  max-drop:
+    description: Maximum allowed percentage drop from the baseline.
+    required: false
+    default: "50"
+  max-removed:
+    description: Maximum percentage of baseline entries that may disappear (0–100, requires baseline).
+    required: false
+    default: ""
+  strict:
+    description: Treat warnings as failures.
+    required: false
+    default: "false"
+  format:
+    description: Report format (text or json).
+    required: false
+    default: text
+runs:
+  using: composite
+  steps:
+    - name: Check blocklist
+      shell: bash
+      env:
+        NB_CANDIDATE: ${{ inputs.candidate }}
+        NB_BASELINE: ${{ inputs.baseline }}
+        NB_MAX_DROP: ${{ inputs.max-drop }}
+        NB_MAX_REMOVED: ${{ inputs.max-removed }}
+        NB_STRICT: ${{ inputs.strict }}
+        NB_FORMAT: ${{ inputs.format }}
+      run: python -I -S -B "$GITHUB_ACTION_PATH/.github/scripts/validate.py"

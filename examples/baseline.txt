@@ -1,0 +1,11 @@
+# Last reviewed release. All names are synthetic.
+ads.example.test
+beacon.example.test
+click.example.test
+measure.example.test
+pixel.example.test
+stats.example.test
+telemetry.example.test
+tracker.example.test
+video-ads.example.test
+widgets.example.test

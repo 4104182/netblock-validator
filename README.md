@@ -1,0 +1,136 @@
+# NetBlock Validator
+
+**Check a DNS blocklist before shipping it.** Catch rules that could block essential services, find contradictory exceptions, and see which domains disappeared in an update.
+
+Runs offline on Python 3.11 or later, with no runtime dependencies. It reads local files or standard input. It never starts a server, updates DNS, installs certificates or changes your lists.
+
+## Try it in one minute
+
+From the root of this checkout, compare the two sample releases.
+
+```sh
+python -m netblock_validator examples/clean.txt --baseline examples/baseline.txt --strict
+```
+
+The clean update keeps all ten original domains and adds one block and one exception. Now run the intentionally broken update.
+
+```sh
+python -m netblock_validator examples/regression.txt --baseline examples/baseline.txt
+```
+
+The second command exits with code 1. Here is an excerpt from its report.
+
+```text
+FAIL   Errors: 3   Warnings: 1
+Baseline   10 blocks, 0 exceptions, 0 duplicates, 0 conflicts
+Candidate  3 blocks, 1 exception, 1 duplicate, 0 conflicts
+Change     +0 / -7 blocks, +1 / -0 exceptions
+Net drop   70% (limit 50%)
+Removed    70% of baseline
+
+candidate:5  error [protected] windowsupdate.com - Remove this block to preserve a protected service.
+candidate:6  error [public-suffix] co.uk - Narrow this rule to a host below the public suffix.
+comparison  error [size-drop] Lost 7 net blocks out of 10, above the 50% drop limit.
+candidate:7  warning [duplicate] ads.example.test - Already present on line 2. Keep one copy.
+```
+
+The sample lists are test data. Keep them out of live resolvers.
+
+## Use it in a release check
+
+Run directly as above or install the local project in a virtual environment with `python -m pip install .` to get the `netblock-validator` command. Building from source can require downloading the build backend. A built wheel can be installed offline with `python -m pip install --no-index --no-deps netblock_validator-0.1.0-py3-none-any.whl`.
+
+```sh
+netblock-validator examples/clean.txt --protect login.example.test --strict
+netblock-validator examples/clean.txt --baseline examples/baseline.txt --max-drop 10 --max-removed 20 --format json
+```
+
+Keep a reviewed baseline outside the change under test. If a pull request can replace both inputs, a comparison alone cannot enforce your release policy.
+
+| Option | Behavior |
+| --- | --- |
+| `LIST` | Candidate path. Use `-` for standard input. |
+| `--baseline FILE` | Previous revision. One input can come from standard input. |
+| `--max-drop N` | Allow at most N% decrease in the number of distinct accepted blocks. Default 50 with a baseline. |
+| `--max-removed N` | Allow at most N% of the original block names to disappear. Disabled by default. |
+| `--protect HOST` | Reject blocks of this host, its parents and its subdomains. Repeat for more hosts. Applies to both inputs. |
+| `--strict` | Treat warnings in either input as failures. |
+| `--format text` or `--format json` | Human-readable report by default or a JSON document, schema version 1. |
+| `--max-findings N` | Keep up to N diagnostics, errors first. Default 25, range 0–1000. Counts and the decision always include all findings. |
+| `--version`, `--help` | Print version or usage. |
+
+Both percentage limits require a baseline and take whole numbers from 0 to 100. Equality passes. For example, replacing 80 of 100 names with 80 new names gives a **0% net drop** and **80% removed**. Use both checks when a stable count might hide lost entries.
+
+| Exit | Meaning |
+| --- | --- |
+| `0` | Pass. Check warnings unless using strict mode. |
+| `1` | Validation failed. The report is on standard output. |
+| `2` | Input or usage error. Read standard error. No report is produced. |
+
+## What counts as a rule?
+
+| Format | Example |
+| --- | --- |
+| Plain DNS name | `ads.example.test` |
+| Hosts file, including multiple aliases | `0.0.0.0 ads.example.test tracker.example.test` |
+| Adblock domain rule | `\|\|ads.example.test^` |
+| Adblock exception | `@@\|\|consent.example.test^` |
+| Shadowrocket rejection | `DOMAIN,ads.example.test,REJECT` or `DOMAIN-SUFFIX,ads.example.test,REJECT` |
+
+Names use ASCII hostname syntax. A single trailing dot and ASCII case differences are normalized. Punycode must round-trip through Python's built-in IDNA codec. Convert non-ASCII input before validating. The parser skips blank lines, ordinary comments beginning with `#`, `!` or `;`, section headers and common local hosts aliases. A space before `#` starts a trailing comment.
+
+Hosts markers are `0.0.0.0`, `127.0.0.1`, `::`, `::1`, `0` and `255.255.255.255`. An invalid alias rejects the row. Mappings to other addresses are skipped with a warning.
+
+- **Errors** include malformed names or rules, conflicting blocks and exceptions for the same name, a list with no accepted blocks, and breaches of either comparison limit. Broad rules covering a public suffix fail even when written as exceptions.
+- **Warnings** include duplicate names on the same side, unsupported filter syntax, and hosts redirects. URL patterns, rule modifiers, cosmetic filters and non-reject routes are outside the supported subset. Conditional directives are flagged and lines inside them are evaluated individually. Use strict mode when unsupported syntax should stop the build.
+- **Protection** covers the bundled [Public Suffix List](NOTICE.md), including private registrations, plus [selected essential hosts, subtrees and shared service roots](netblock_validator/_protected.py). The snapshot can age. Review it when releasing. A passing check cannot guarantee every service will work.
+- **Counting** uses distinct accepted block names. Conflicts and rejected names are excluded. Exceptions are counted separately. The comparison checks names, so it does not simulate engine-specific subdomain matching, precedence or traffic. A baseline with errors prevents comparison and fails validation.
+- **Limits** are 64 MiB per list, 64 KiB per line including line endings, and one million distinct accepted names per list. Use UTF-8 with an optional initial BOM. Reports may contain names and up to five added and removed examples. Keep reports from private lists out of public logs.
+
+## Use the Python API
+
+```python
+from netblock_validator import validate
+
+report = validate(
+    "ads.example.test\ntracker.example.test\n",
+    baseline="ads.example.test\n",
+    max_removed=0,
+    strict=True,
+)
+assert report.passed
+assert report.comparison.added == 1
+print(report.as_dict())
+```
+
+Strings are list contents. For large inputs, pass open text files or other iterables of lines. Invalid arguments and exceeded limits raise `ValueError`. The JSON report includes both summaries, the comparison when available, ordered findings, totals, the configured thresholds and the `passed` decision. Each finding includes source, line where applicable, severity, code, message and optional domain.
+
+## GitHub Actions
+
+The [composite action](action.yml) needs Bash and Python 3.11+ available as `python`. The [CI workflow](.github/workflows/ci.yml) demonstrates checkout, Python setup and the local action on Windows and Ubuntu.
+
+After those setup steps, this step runs inside the validator repository.
+
+```yaml
+- name: Validate the proposed list
+  uses: ./
+  with:
+    candidate: examples/clean.txt
+    baseline: examples/baseline.txt
+    max-drop: "10"
+    max-removed: "20"
+    strict: "true"
+    format: text
+```
+
+In a different repository, replace `./` with the published action's owner and repository pinned to a reviewed full commit SHA. Use paths relative to that checkout. Links resolving outside it and parent-directory references are rejected. The action writes to the job log and fails the step on nonzero exit. Use the CLI directly to save a standalone JSON document. Use read-only repository permissions and avoid exposing secrets to untrusted pull requests.
+
+## Development
+
+```sh
+python -m unittest discover -s tests -v
+```
+
+See [contributing](CONTRIBUTING.md) for fixture guidance and [security reporting](SECURITY.md) for private disclosures.
+
+Code is [MIT licensed](LICENSE). The included Public Suffix List retains its [MPL 2.0 license](MPL-2.0.txt). See [sources and snapshot details](NOTICE.md).

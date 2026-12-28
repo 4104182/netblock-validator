@@ -1,0 +1,12 @@
+# Retain the original ten entries across supported formats.
+0.0.0.0 ads.example.test beacon.example.test
+127.0.0.1 click.example.test
+||measure.example.test^
+pixel.example.test
+stats.example.test
+DOMAIN,telemetry.example.test,REJECT
+DOMAIN-SUFFIX,tracker.example.test,REJECT
+video-ads.example.test
+widgets.example.test
+promotions.example.test
+@@||consent.example.test^

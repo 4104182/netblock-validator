@@ -1,0 +1,8 @@
+# This fixture is expected to fail. Never install it as a blocklist.
+ads.example.test
+0.0.0.0 beacon.example.test
+||tracker.example.test^
+windowsupdate.com
+co.uk
+ADS.EXAMPLE.TEST
+@@||consent.example.test^
