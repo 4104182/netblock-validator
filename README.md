@@ -117,6 +117,24 @@ Strings are list contents. For large inputs, pass open text files or other itera
 
 ## GitHub Actions
 
+For a plain hosts file, copy the [complete pull request workflow](examples/hosts-pull-request.yml) to `.github/workflows/hosts.yml`. It compares `lists/hosts.txt` with the file at the PR base commit and fails if that file is missing. For a new list, start with just the validation step after checkout and Python setup, omitting `baseline` and `max-removed`. Add the comparison once the list is on the base branch.
+
+Try the workflow on a test PR before making the `validate` job a required check. Use a public synthetic list because findings can appear in logs. For example, run these commands in an empty directory with Validator 0.1.0 installed:
+
+```sh
+for n in 1 2 3 4 5 6 7 8 9 10; do
+  echo "0.0.0.0 ads$n.example.test"
+done > before.txt
+cp before.txt added.txt
+echo "0.0.0.0 ads11.example.test" >> added.txt
+sed 's/ads9\./ads11./; s/ads10\./ads12./' before.txt > replaced.txt
+python -m netblock_validator added.txt --baseline before.txt --max-removed 10 --strict
+python -m netblock_validator replaced.txt --baseline before.txt --max-removed 10 --strict
+```
+
+The addition passes with 11 entries and no removals. The replacement fails with 10 entries because it removed two of the original ten (20%).
+
+
 The [composite action](https://github.com/Kswami3/netblock-validator/blob/v0.1.0/action.yml) needs Bash and Python 3.11+ available as `python`. The [CI workflow](https://github.com/Kswami3/netblock-validator/blob/v0.1.0/.github/workflows/ci.yml) demonstrates checkout, Python setup and the local action on Windows and Ubuntu.
 
 In your repository, add a step after checkout and Python setup. Change the candidate and baseline to files in your workspace. For the first check of a list, omit `baseline` and the two percentage limits.
