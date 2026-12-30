@@ -89,6 +89,22 @@ class CommandTests(unittest.TestCase):
         self.assertIn("[removed-limit]", out)
         self.assertIn("Net drop   0%", out)
 
+    def test_duplicate_comparison_does_not_depend_on_displayed_findings(self):
+        with TemporaryDirectory() as folder:
+            baseline = Path(folder) / "before.txt"
+            baseline.write_text("a.test\na.test\nb.test\nb.test\n", encoding="ascii")
+            args = ("-", "--baseline", str(baseline), "--max-findings=0", "--strict")
+            candidate = b"b.test\na.test\na.test\na.test\n"
+            out = self.invoke(*args, "--format=json", data=candidate, expected=1)
+            report = json.loads(out)
+            self.assertEqual(report["findings"], [])
+            self.assertEqual((report["errors"], report["warnings"], report["omitted"]), (0, 4, 4))
+            self.assertEqual(report["comparison"]["duplicates_new"], 1)
+            self.assertEqual(report["comparison"]["duplicates_existing"], 1)
+            self.assertEqual(report["comparison"]["duplicates_resolved"], 1)
+            text = self.invoke(*args, data=candidate, expected=1)
+            self.assertIn("1 new, 1 existing, 1 resolved", text)
+
     def test_invalid_baseline_does_not_get_ignored(self):
         out = self.invoke("examples/clean.txt", "--baseline=-", data=b"# empty\n", expected=1)
         self.assertIn("baseline  error [empty-list]", out)

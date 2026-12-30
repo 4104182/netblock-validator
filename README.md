@@ -35,6 +35,7 @@ FAIL   Errors: 3   Warnings: 1
 Baseline   10 blocks, 0 exceptions, 0 duplicates, 0 conflicts
 Candidate  3 blocks, 1 exception, 1 duplicate, 0 conflicts
 Change     +0 / -7 blocks, +1 / -0 exceptions
+Duplicates 1 new, 0 existing, 0 resolved
 Net drop   70% (limit 50%)
 Removed    70% of baseline
 
@@ -112,6 +113,8 @@ assert report.passed
 assert report.comparison.added == 1
 print(report.as_dict())
 ```
+
+When a comparison is available, `comparison.duplicates_new`, `duplicates_existing` and `duplicates_resolved` count extra copies of each normalized rule. Blocks and exceptions are separate. If `ads.example.test` occurs twice in the baseline and three times in the candidate, that is one existing duplicate and one new one, regardless of line order. These counts do not depend on `--max-findings`. Both lists still produce warnings for duplicates, and `--strict` still fails on any warning.
 
 Strings are list contents. For large inputs, pass open text files or other iterables of lines. Invalid arguments and exceeded limits raise `ValueError`. The JSON report includes both summaries, the comparison when available, ordered findings, totals, the configured thresholds and the `passed` decision. Each finding includes source, line where applicable, severity, code, message and optional domain.
 

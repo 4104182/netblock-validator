@@ -243,6 +243,25 @@ class ComparisonTests(unittest.TestCase):
         self.assertEqual(report.comparison.removed_percent, 50)
         self.assertEqual(report.comparison.exceptions_removed, 1)
 
+    def test_compare_duplicate_occurrences_by_normalized_rule(self):
+        old = "a.test\nA.TEST.\nb.test\n@@||ok.test^\n@@||ok.test^"
+        moved = "@@||ok.test^\nb.test\n||a.test^\n@@||OK.test^\na.test"
+        for candidate, expected in (
+            (old, (0, 2, 0)),
+            (moved, (0, 2, 0)),
+            (moved + "\na.test", (1, 2, 0)),
+            ("a.test\nb.test", (0, 0, 2)),
+            ("a.test\nb.test\nok.test\nok.test", (1, 0, 2)),
+        ):
+            with self.subTest(candidate=candidate):
+                result = validate(candidate, baseline=old)
+                self.assertTrue(result.passed)
+                diff = result.comparison
+                self.assertEqual(
+                    (diff.duplicates_new, diff.duplicates_existing, diff.duplicates_resolved),
+                    expected,
+                )
+
     def test_strict_baseline_warning_fails_without_losing_comparison(self):
         report = validate("a.test", baseline="a.test\nA.test.\nb.test", strict=True)
         self.assertFalse(report.passed)
