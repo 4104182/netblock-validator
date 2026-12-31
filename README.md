@@ -13,6 +13,8 @@ Validation runs offline on Python 3.11+ with no runtime dependencies. It reads l
 
 Try the [interactive examples](https://kswami3.github.io/netblock-validator/) to find a duplicate, spot a protected service or compare two lists of the same size. The browser demo processes text locally. Use the Python validator for release checks and large lists.
 
+[Read the 0.2.0 validation report](https://github.com/Kswami3/netblock-validator/blob/main/docs/validation-0.2.0.md) for six comparisons across StevenBlack, HaGeZi and oisd lists. In one week, oisd small grew by 1,674 names while losing 493 from the previous list.
+
 ## Install and check a list
 
 Install [NetBlock Validator from PyPI](https://pypi.org/project/netblock-validator/) in a Python 3.11+ virtual environment. Try a synthetic list from standard input first.
