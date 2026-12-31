@@ -1,6 +1,7 @@
 """Offline policy and comparison tests against the public Python API."""
 
 import json
+from pathlib import Path
 import unittest
 from unittest.mock import patch
 
@@ -287,6 +288,33 @@ class ComparisonTests(unittest.TestCase):
         self.assertFalse(report.passed)
         self.assertEqual(report.comparison.removed_sample, ["b.test"])
         self.assertEqual(report.comparison.drop_percent, 50)
+
+    def test_duplicate_review_example_fixtures(self):
+        examples = Path(__file__).resolve().parents[1] / "examples"
+        before = (examples / "duplicates-before.txt").read_text(encoding="utf-8")
+        after = (examples / "duplicates-after.txt").read_text(encoding="utf-8")
+
+        limit_fail = validate(after, baseline=before, max_removed=33)
+        self.assertFalse(limit_fail.passed)
+        self.assertEqual((limit_fail.baseline.blocks, limit_fail.candidate.blocks), (3, 3))
+        diff = limit_fail.comparison
+        self.assertEqual((diff.added, diff.removed, diff.drop_percent), (1, 1, 0))
+        self.assertAlmostEqual(diff.removed_percent, 100 / 3, places=6)
+        self.assertEqual(
+            (diff.duplicates_new, diff.duplicates_existing, diff.duplicates_resolved),
+            (1, 1, 1),
+        )
+        self.assertIn("removed-limit", codes(limit_fail))
+
+        limit_pass = validate(after, baseline=before, max_removed=34)
+        self.assertTrue(limit_pass.passed)
+        self.assertEqual(limit_pass.errors, 0)
+        self.assertEqual(limit_pass.warnings, 4)
+
+        strict_fail = validate(after, baseline=before, max_removed=34, strict=True)
+        self.assertFalse(strict_fail.passed)
+        self.assertEqual(strict_fail.errors, 0)
+        self.assertEqual(set(codes(strict_fail)), {"duplicate"})
 
     def test_samples_are_bounded_and_preserve_input_order(self):
         old = [f"old{i}.test" for i in range(8, 0, -1)]
