@@ -1,20 +1,53 @@
 # NetBlock Validator
 
-**Check a DNS blocklist before shipping it.** Catch rules that could block essential services, find contradictory exceptions, and see which domains disappeared in an update.
+[![Validator CI](https://github.com/Kswami3/netblock-validator/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Kswami3/netblock-validator/actions/workflows/ci.yml)
+[![PyPI release](https://img.shields.io/pypi/v/netblock-validator)](https://pypi.org/project/netblock-validator/)
+[![Python 3.11 or newer](https://img.shields.io/badge/Python-3.11%2B-306998)](https://pypi.org/project/netblock-validator/)
+[![Get the GitHub Action](https://img.shields.io/badge/GitHub%20Marketplace-NetBlock%20Validator-27589B)](https://github.com/marketplace/actions/netblock-validator)
 
-Runs offline on Python 3.11 or later, with no runtime dependencies. It reads local files or standard input. It never starts a server, updates DNS, installs certificates or changes your lists.
+**Check DNS blocklists and hosts files before publishing an update.** Find missing domains, duplicate entries, conflicting exceptions and rules that could block essential services. Use the command line, Python API or GitHub Action.
+
+Validation runs offline on Python 3.11+ with no runtime dependencies. It reads local files or standard input, leaves your lists and DNS settings untouched, and needs no server or certificate.
+
+[Live demo](https://kswami3.github.io/netblock-validator/#demo) · [Install](#install-and-check-a-list) · [Compare revisions](#catch-replacements-in-a-list-of-the-same-size) · [Supported rules](#what-counts-as-a-rule) · [Python API](#use-the-python-api) · [GitHub Actions](#github-actions) · [Contribute](#development)
+
+Try the [interactive examples](https://kswami3.github.io/netblock-validator/) to find a duplicate, spot a protected service or compare two lists of the same size. The browser demo processes text locally. Use the Python validator for release checks and large lists.
 
 ## Install and check a list
 
-Install [NetBlock Validator from PyPI](https://pypi.org/project/netblock-validator/) in a Python 3.11+ virtual environment. Replace `hosts.txt` with your local blocklist.
+Install [NetBlock Validator from PyPI](https://pypi.org/project/netblock-validator/) in a Python 3.11+ virtual environment. Try a synthetic list from standard input first.
 
 ```sh
 python -m pip install netblock-validator
 netblock-validator --version
-netblock-validator hosts.txt --strict
+echo ads.example.test | netblock-validator - --strict
 ```
 
+Expect `PASS (strict)` with one accepted block. To check your own file, run `netblock-validator hosts.txt --strict` from its directory. Reports may include domain names. Keep private lists and reports out of public logs.
+
 To reproduce [release 0.1.0](https://pypi.org/project/netblock-validator/0.1.0/), use `python -m pip install netblock-validator==0.1.0`.
+
+## Catch replacements in a list of the same size
+
+If a list of 100 domains loses 20 and adds 20 others, a count check reports no shrinkage. Set `--max-removed` to catch lost names even when the total stays flat.
+
+```python
+from netblock_validator import validate
+
+before = "".join(f"d{i}.example.test\n" for i in range(100))
+after = "".join(f"d{i}.example.test\n" for i in range(20, 120))
+report = validate(after, baseline=before, max_drop=10, max_removed=10)
+
+assert report.candidate.blocks == 100
+assert report.comparison.drop_percent == 0
+assert report.comparison.removed_percent == 20
+assert not report.passed
+assert [finding.code for finding in report.findings] == ["removed-limit"]
+```
+
+For files, run `netblock-validator candidate.txt --baseline previous.txt --max-drop 10 --max-removed 10`. Keep the baseline in a trusted revision. Choose limits that fit your normal updates and review intentional removals before enforcing them in CI.
+
+### Try the sample files
 
 To try the bundled examples without installing a package, clone the [source repository](https://github.com/Kswami3/netblock-validator). From the root of the checkout, compare the two sample releases.
 
@@ -123,7 +156,7 @@ In your repository, add a step after checkout and Python setup. Change the candi
 
 ```yaml
 - name: Validate the proposed list
-  uses: Kswami3/netblock-validator@v0.1.0
+  uses: Kswami3/netblock-validator@0603d5a6d0647537f435e564c9225660fa3f85c3 # v0.1.0
   with:
     candidate: lists/hosts.txt
     baseline: lists/previous.txt
@@ -133,14 +166,20 @@ In your repository, add a step after checkout and Python setup. Change the candi
     format: text
 ```
 
-For a reproducible build, replace `v0.1.0` with the full reviewed commit SHA. The action runs the code at that revision without installing a PyPI package. Use paths relative to that checkout. Links resolving outside it and parent-directory references are rejected. The action writes to the job log and fails the step on nonzero exit. Use the CLI directly to save a standalone JSON document. Use read-only repository permissions and avoid exposing secrets to untrusted pull requests.
+The example pins the [v0.1.0 commit](https://github.com/Kswami3/netblock-validator/commit/0603d5a6d0647537f435e564c9225660fa3f85c3). The action runs the code at that revision without installing a PyPI package. Use paths relative to the calling repository's checkout. Links resolving outside it and parent-directory references are rejected. The action writes to the job log and fails the step on nonzero exit. Use the CLI directly to save a standalone JSON document. Use read-only repository permissions and avoid exposing secrets to untrusted pull requests.
+
+See the [GitHub Marketplace action](https://github.com/marketplace/actions/netblock-validator) and [NetBlock's built-in list check](https://github.com/Kswami3/netblock/blob/09efa21ce0391eab3f806eab8c614550f0cf53c8/.github/workflows/checks.yml) for a working integration.
 
 ## Development
+
+New here? [Write a first workflow for a hosts file](https://github.com/Kswami3/netblock-validator/issues/1), help [distinguish new duplicates from existing ones](https://github.com/Kswami3/netblock-validator/issues/2) or [design a counts-only report for CI](https://github.com/Kswami3/netblock-validator/issues/3).
+
+[Browse open issues](https://github.com/Kswami3/netblock-validator/issues) or [report an incorrect result](https://github.com/Kswami3/netblock-validator/issues/new/choose) using synthetic `.test` names. A small example with an expected result helps other maintainers reproduce a problem. Run the Python checks from a checkout with Python 3.11 or later.
 
 ```sh
 python -m unittest discover -s tests -v
 ```
 
-See [contributing](https://github.com/Kswami3/netblock-validator/blob/v0.1.0/CONTRIBUTING.md) for fixture guidance and [security reporting](https://github.com/Kswami3/netblock-validator/blob/v0.1.0/SECURITY.md) for private disclosures.
+See the [contributor guide](https://github.com/Kswami3/netblock-validator/blob/main/CONTRIBUTING.md) for test examples and [security reporting](https://github.com/Kswami3/netblock-validator/blob/main/SECURITY.md) for private disclosures.
 
 Code is [MIT licensed](https://github.com/Kswami3/netblock-validator/blob/v0.1.0/LICENSE). The included Public Suffix List retains its [MPL 2.0 license](https://github.com/Kswami3/netblock-validator/blob/v0.1.0/MPL-2.0.txt). See [sources and snapshot details](https://github.com/Kswami3/netblock-validator/blob/v0.1.0/NOTICE.md).

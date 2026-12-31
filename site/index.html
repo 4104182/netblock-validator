@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; font-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NetBlock Validator — DNS blocklist and hosts file checker</title>
+  <meta name="description" content="Check DNS blocklists and hosts files for unsafe rules, duplicates and lost domains. Try a free, local browser demo or use Python and GitHub Actions.">
+  <link rel="canonical" href="https://kswami3.github.io/netblock-validator/">
+  <meta property="og:title" content="NetBlock Validator — Validate DNS blocklists">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://kswami3.github.io/netblock-validator/">
+  <meta property="og:description" content="Find unsafe rules, duplicates and lost domains in your browser. Check releases with the Python CLI or GitHub Action.">
+  <meta property="og:image" content="https://kswami3.github.io/netblock-validator/preview.png">
+  <meta property="og:image:alt" content="NetBlock Validator, a DNS blocklist checker">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="rules.js"></script>
+  <script defer src="engine.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body id="top">
+<svg aria-hidden="true" width="0" height="0" class="symbols" xmlns="http://www.w3.org/2000/svg">
+<symbol id="i-git" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .8a11.4 11.4 0 0 0-3.6 22.2c.6.1.8-.25.8-.56v-2.1c-3.2.7-3.88-1.36-3.88-1.36-.5-1.34-1.27-1.69-1.27-1.69-1.04-.71.08-.7.08-.7 1.14.08 1.75 1.17 1.75 1.17 1.02 1.74 2.67 1.24 3.33.95.1-.74.4-1.24.73-1.52-2.55-.29-5.23-1.27-5.23-5.64 0-1.24.45-2.26 1.18-3.06-.12-.29-.51-1.45.11-3.02 0 0 .96-.3 3.15 1.17.9-.25 1.87-.38 2.85-.38s1.95.13 2.85.38c2.18-1.47 3.14-1.17 3.14-1.17.63 1.57.23 2.73.12 3.02a4.42 4.42 0 0 1 1.17 3.06c0 4.38-2.68 5.34-5.24 5.63.41.35.78 1.05.78 2.13v3.13c0 .31.2.67.79.56A11.4 11.4 0 0 0 12 .8Z"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v16m-6-6 6 6 6-6"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+<symbol id="i-external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect width="13" height="13" x="8" y="8" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5 11-11"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v3"/></symbol>
+<symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 .8 6"/></symbol>
+<symbol id="i-document" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16q0 2 2 2h12q2 0 2-2V8l-6-6Zm0 0v6h6M8 12h8m-8 4h6"/></symbol>
+<symbol id="i-results" viewBox="0 0 24 24"><path d="M9 4H6q-2 0-2 2v14q0 2 2 2h12q2 0 2-2V6q0-2-2-2h-3M9 2h6v5H9zM8 14l3 3 5-6"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></symbol>
+<symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-error" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 3.4v.2"/></symbol>
+<symbol id="i-warning" viewBox="0 0 24 24"><path d="M10.5 4a1.7 1.7 0 0 1 3 0l8 14a1.7 1.7 0 0 1-1.5 2.5H4A1.7 1.7 0 0 1 2.5 18ZM12 9v4m0 3.4v.2"/></symbol>
+<symbol id="i-success" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+</svg>
+<a href="#demo" class="skip">Skip to live demo</a>
+<header>
+  <div class="wrap nav">
+    <a href="#top" class="brand"><img src="mark.svg" width="34" height="36" alt="">NetBlock Validator</a>
+    <a href="https://github.com/Kswami3/netblock-validator/releases/tag/v0.1.0" class="version">v0.1.0</a>
+    <button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="navlinks" hidden><svg class="icon menu" aria-hidden="true" width="20" height="20"><use href="#i-menu"/></svg><svg class="icon close" aria-hidden="true" width="20" height="20"><use href="#i-close"/></svg></button>
+    <nav aria-label="Main" id="navlinks">
+      <a href="#demo">Live demo</a>
+      <a href="#install">Install</a>
+      <a href="#contribute">Contribute</a>
+      <a class="github" href="https://github.com/Kswami3/netblock-validator"><svg class="icon git" aria-hidden="true" width="20" height="20"><use href="#i-git"/></svg> GitHub</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <div class="wrap hero">
+    <div class="copy">
+      <h1>Validate DNS<br><span>blocklists.</span></h1>
+      <p>Catch unsafe rules, duplicate domains and lost coverage before you publish a blocklist update.</p>
+      <div class="actions">
+        <a class="primary" href="#demo">Try the demo <svg class="icon down" aria-hidden="true" width="20" height="20"><use href="#i-down"/></svg></a>
+        <div class="command"><code id="pip">pip install netblock-validator</code><button data-copy="pip" aria-label="Copy install command" title="Copy install command"><svg class="icon copy" aria-hidden="true" width="20" height="20"><use href="#i-copy"/></svg><svg class="icon check" aria-hidden="true" width="20" height="20"><use href="#i-check"/></svg></button></div>
+      </div>
+    </div>
+    <img class="art" src="network.svg" alt="" fetchpriority="high" width="662" height="400">
+  </div>
+  <section class="demo wrap" id="demo" aria-labelledby="demo-title">
+    <div class="bar">
+      <h2 id="demo-title">Live demo</h2>
+      <span class="privacy"><svg class="icon lock" aria-hidden="true" width="20" height="20"><use href="#i-lock"/></svg> Runs locally in your browser</span>
+      <div class="samples">
+        <label for="sample">Example</label>
+        <div class="choose">
+          <select id="sample">
+            <option value="mixed">Mixed rules</option>
+            <option value="clean">Clean list</option>
+            <option value="swap">Same-size update</option>
+            <option value="custom" disabled>Custom input</option>
+          </select><svg class="icon chevron" aria-hidden="true" width="20" height="20"><use href="#i-chevron"/></svg>
+        </div>
+        <button id="reset" title="Reset example and options" aria-label="Reset example and options"><svg class="icon reset" aria-hidden="true" width="20" height="20"><use href="#i-reset"/></svg></button>
+      </div>
+    </div>
+    <div id="fallback"><p>The interactive demo needs JavaScript. If it doesn’t load, <a href="#install">try the command line examples</a>.</p></div>
+    <div class="panel" id="panel" hidden>
+      <div class="input">
+        <div class="tools">
+          <h3><svg class="icon document" aria-hidden="true" width="20" height="20"><use href="#i-document"/></svg> Blocklist</h3>
+          <label class="switch"><input type="checkbox" id="compare" role="switch"> Compare lists</label>
+        </div>
+        <div id="compareOptions" hidden>
+          <div class="tabs">
+            <button id="candidate" aria-pressed="true">New list</button>
+            <button id="baseline" aria-pressed="false">Baseline</button>
+          </div>
+          <label for="limit">Max removed <input id="limit" type="number" min="0" max="100" value="10" required>%</label>
+        </div>
+        <div class="editor">
+          <div id="lines" aria-hidden="true"></div>
+          <textarea id="input" rows="8" aria-label="Blocklist" aria-describedby="hint" placeholder="Paste a blocklist or enter one rule per line" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" translate="no"></textarea>
+        </div>
+        <div class="editorFoot">
+          <span id="lineCount"></span>
+          <button id="clear">Clear</button>
+          <label><input id="strict" type="checkbox"> Fail on warnings</label>
+        </div>
+      </div>
+      <div class="output">
+        <div class="tools">
+          <h3><svg class="icon results" aria-hidden="true" width="20" height="20"><use href="#i-results"/></svg> Results</h3>
+          <button id="download" title="Download JSON report with domain names" disabled><svg class="icon download" aria-hidden="true" width="20" height="20"><use href="#i-download"/></svg> Export JSON</button>
+        </div>
+        <div id="summary" role="status"></div>
+        <div id="findings" tabindex="0" role="region" aria-label="Validation details"></div>
+      </div>
+    </div>
+    <p id="hint">Edit a rule for instant results. Each list can have up to 1,000 lines and 64 KiB. <a href="#details">How validation works <svg class="icon down" aria-hidden="true" width="20" height="20"><use href="#i-down"/></svg></a></p>
+  </section>
+  <section id="install" class="band">
+    <div class="wrap split">
+      <div>
+        <h2>Check every update</h2>
+        <p>Run the validator offline with Python 3.11 or newer. Use it in a terminal, in your own Python code or on every pull request.</p>
+        <div class="links">
+          <a href="https://pypi.org/project/netblock-validator/">PyPI <svg class="icon external" aria-hidden="true" width="20" height="20"><use href="#i-external"/></svg></a>
+          <a href="https://github.com/marketplace/actions/netblock-validator">GitHub Marketplace <svg class="icon external" aria-hidden="true" width="20" height="20"><use href="#i-external"/></svg></a>
+        </div>
+      </div>
+      <div class="snippets">
+        <div class="tools">
+          <div class="tabs" id="snips">
+            <button aria-pressed="true" aria-controls="cli">CLI</button>
+            <button aria-pressed="false" aria-controls="python">Python</button>
+            <button aria-pressed="false" aria-controls="action">GitHub Actions</button>
+          </div>
+          <button id="copySnippet" data-copy="cli" aria-label="Copy code" title="Copy code"><svg class="icon copy" aria-hidden="true" width="20" height="20"><use href="#i-copy"/></svg><svg class="icon check" aria-hidden="true" width="20" height="20"><use href="#i-check"/></svg></button>
+        </div>
+        <pre tabindex="0"><code id="cli">python -m pip install netblock-validator
+echo ads.example.test | netblock-validator - --strict</code><code id="python" hidden>from netblock_validator import validate
+
+report = validate("ads.example.test", strict=True)
+print(report.passed)</code><code id="action" hidden>- uses: Kswami3/netblock-validator@0603d5a6d0647537f435e564c9225660fa3f85c3 # v0.1.0
+  with:
+    candidate: hosts.txt
+    strict: "true"</code></pre>
+        <p id="note">In a virtual environment, install the CLI and check one synthetic domain. Expect a pass with one block.</p>
+      </div>
+    </div>
+  </section>
+  <section class="wrap split lower" id="details">
+    <h2>How validation works</h2>
+    <div>
+      <details>
+        <summary>Which formats can I check? <svg class="icon chevron" aria-hidden="true" width="20" height="20"><use href="#i-chevron"/></svg></summary>
+        <p>Try plain domains, hosts files, Adblock domain blocks and exceptions, or Shadowrocket domain rejection rules. Unsupported filter syntax can generate warnings. <a href="https://github.com/Kswami3/netblock-validator#what-counts-as-a-rule">Read the rule guide</a>.</p>
+      </details>
+      <details>
+        <summary>What does a pass mean? <svg class="icon chevron" aria-hidden="true" width="20" height="20"><use href="#i-chevron"/></svg></summary>
+        <p>A pass means the list cleared the configured checks. The validator flags conflicts, public suffixes and selected protected services. Duplicates warn by default. Enable “Fail on warnings” to reject them. A pass cannot guarantee every service will work.</p>
+      </details>
+      <details>
+        <summary>Can a list lose coverage without getting smaller? <svg class="icon chevron" aria-hidden="true" width="20" height="20"><use href="#i-chevron"/></svg></summary>
+        <p>Yes. Choose “Same-size update” to see two of ten names replaced. The total stays at ten, but 20% of the old names are gone. In comparison mode the demo checks a 50% net drop limit and starts with a 10% removal limit. The CLI requires <code>--max-removed</code> to enable the second check.</p>
+      </details>
+      <details>
+        <summary>Where does my list go? <svg class="icon chevron" aria-hidden="true" width="20" height="20"><use href="#i-chevron"/></svg></summary>
+        <p>The demo checks text in memory on your device. It doesn’t upload lists, save them to browser storage or query DNS. Downloaded JSON reports can include domain names. Keep sensitive reports private.</p>
+        <p>This demo uses JavaScript and the browser’s international domain handling. Some encoded names can differ from Python. Use the Python package for release decisions, custom protections and larger files.</p>
+      </details>
+      <details id="netblock">
+        <summary>Do I need NetBlock to use the validator? <svg class="icon chevron" aria-hidden="true" width="20" height="20"><use href="#i-chevron"/></svg></summary>
+        <p>No. <a href="https://github.com/Kswami3/netblock">NetBlock</a> is a separate, self-hosted DNS ad blocker. Its <a href="https://github.com/Kswami3/netblock/blob/main/.github/workflows/checks.yml">release checks</a> use this validator on built-in lists. You can check any supported list without changing your DNS settings.</p>
+      </details>
+    </div>
+  </section>
+  <section class="wrap split lower" id="contribute">
+    <div>
+      <h2>Contribute</h2>
+      <p>Help other maintainers check their lists. Start with a workflow example or take on a change to the validator.</p>
+      <a href="https://github.com/Kswami3/netblock-validator/blob/main/CONTRIBUTING.md">Contributor guide <svg class="icon right" aria-hidden="true" width="20" height="20"><use href="#i-right"/></svg></a>
+    </div>
+    <div class="issues">
+      <a href="https://github.com/Kswami3/netblock-validator/issues/1"><span>#1</span> Write a hosts file workflow <svg class="icon external" aria-hidden="true" width="20" height="20"><use href="#i-external"/></svg></a>
+      <a href="https://github.com/Kswami3/netblock-validator/issues/2"><span>#2</span> Flag newly introduced duplicates <svg class="icon external" aria-hidden="true" width="20" height="20"><use href="#i-external"/></svg></a>
+      <a href="https://github.com/Kswami3/netblock-validator/issues/3"><span>#3</span> Report counts without exposing domains <svg class="icon external" aria-hidden="true" width="20" height="20"><use href="#i-external"/></svg></a>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="mark.svg" width="26" height="28" alt="">NetBlock Validator</a>
+    <a href="https://github.com/Kswami3/netblock-validator/blob/main/LICENSE">MIT license</a>
+    <a href="https://github.com/Kswami3/netblock-validator/blob/main/NOTICE.md">Public Suffix List · MPL 2.0</a>
+    <a href="https://github.com/Kswami3/netblock">NetBlock <svg class="icon external" aria-hidden="true" width="20" height="20"><use href="#i-external"/></svg></a>
+  </div>
+</footer>
+<div role="status" id="notice"></div>
+</body>
+</html>
