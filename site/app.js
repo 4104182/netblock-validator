@@ -2,10 +2,14 @@
 
 const byId = id => document.getElementById(id);
 const menu = byId("menu");
+const nav = byId("navlinks");
 const setMenu = open => menu.setAttribute("aria-expanded", String(open));
+const restoreFocus = Boolean(document.activeElement?.classList?.contains("menu-fallback"));
+if (nav.matches(":target") || location.hash === "#navlinks") setMenu(true);
 menu.hidden = false;
+if (restoreFocus) menu.focus({ preventScroll: true });
 menu.onclick = () => setMenu(menu.getAttribute("aria-expanded") !== "true");
-byId("navlinks").onclick = () => setMenu(false);
+nav.onclick = () => setMenu(false);
 document.addEventListener("keydown", event => {
   if (event.key === "Escape" && menu.getAttribute("aria-expanded") === "true") {
     setMenu(false);

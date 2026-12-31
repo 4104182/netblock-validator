@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; font-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; font-src 'self'; style-src 'self'; img-src 'self'; connect-src https://kswami3.github.io/robots.txt; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>NetBlock Validator — DNS blocklist and hosts file checker</title>
   <meta name="description" content="Check DNS blocklists and hosts files for unsafe rules, duplicates and lost domains. Try a free, local browser demo or use Python and GitHub Actions.">
@@ -46,6 +46,7 @@
   <div class="wrap nav">
     <a href="#top" class="brand"><img src="mark.svg" width="34" height="36" alt="">NetBlock Validator</a>
     <a href="https://github.com/Kswami3/netblock-validator/releases/tag/v0.2.0" class="version">v0.2.0</a>
+    <a class="menu-fallback" href="#navlinks" aria-label="Menu"><svg class="icon menu" aria-hidden="true" width="20" height="20"><use href="#i-menu"/></svg></a>
     <button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="navlinks" hidden><svg class="icon menu" aria-hidden="true" width="20" height="20"><use href="#i-menu"/></svg><svg class="icon close" aria-hidden="true" width="20" height="20"><use href="#i-close"/></svg></button>
     <nav aria-label="Main" id="navlinks">
       <a href="#demo">Live demo</a>
