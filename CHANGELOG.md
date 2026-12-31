@@ -1,9 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 · 2026-12-31
 
-- Compare new, existing and resolved duplicate rules in Python, CLI reports and the browser demo (#5).
-- Try the hosts file workflow in `examples/hosts-pull-request.yml` to validate changes against a pull request’s base commit (#4).
+- Compare new, existing and resolved duplicate copies of each normalized rule in the CLI, Python API, GitHub Action and [browser demo](https://kswami3.github.io/netblock-validator/?example=duplicates#demo). Thanks to MakaBaka67 for [#5](https://github.com/Kswami3/netblock-validator/pull/5).
+- The JSON comparison adds `duplicates_new`, `duplicates_existing` and `duplicates_resolved`. Counts include warnings omitted by the display limit. Strict mode still rejects any warning in either list.
+- Validate hosts files against a pull request’s base commit with [the example workflow](https://github.com/Kswami3/netblock-validator/blob/v0.2.0/examples/hosts-pull-request.yml). Thanks to MarioZhang420 for [#4](https://github.com/Kswami3/netblock-validator/pull/4).
 
 ## 0.1.0 · 2026-12-28
 

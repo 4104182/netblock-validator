@@ -25,7 +25,7 @@ echo ads.example.test | netblock-validator - --strict
 
 Expect `PASS (strict)` with one accepted block. To check your own file, run `netblock-validator hosts.txt --strict` from its directory. Reports may include domain names. Keep private lists and reports out of public logs.
 
-To reproduce [release 0.1.0](https://pypi.org/project/netblock-validator/0.1.0/), use `python -m pip install netblock-validator==0.1.0`.
+To reproduce [release 0.2.0](https://pypi.org/project/netblock-validator/0.2.0/), use `python -m pip install netblock-validator==0.2.0`.
 
 ## Catch replacements in a list of the same size
 
@@ -61,7 +61,7 @@ The clean update keeps all ten original domains and adds one block and one excep
 python -m netblock_validator examples/regression.txt --baseline examples/baseline.txt
 ```
 
-The second command exits with code 1. This excerpt shows the report on `main`. The [duplicate breakdown](https://kswami3.github.io/netblock-validator/?example=duplicates#demo) is also in the browser demo. The 0.1.0 package and GitHub Action show totals only.
+The second command exits with code 1. The excerpt below shows the errors and how many duplicate copies were added, carried over or resolved. [Try an editable comparison](https://kswami3.github.io/netblock-validator/?example=duplicates#demo) in your browser.
 
 ```text
 FAIL   Errors: 3   Warnings: 1
@@ -82,7 +82,7 @@ The sample lists are test data. Keep them out of live resolvers.
 
 ## Use it in a release check
 
-Run directly as above or install the local project in a virtual environment with `python -m pip install .` to get the `netblock-validator` command. Building from source can require downloading the build backend. A built wheel can be installed offline with `python -m pip install --no-index --no-deps netblock_validator-0.1.0-py3-none-any.whl`.
+Run directly as above or install the local project in a virtual environment with `python -m pip install .` to get the `netblock-validator` command. Building from source can require downloading the build backend. A built wheel can be installed offline with `python -m pip install --no-index --no-deps netblock_validator-0.2.0-py3-none-any.whl`.
 
 ```sh
 netblock-validator examples/clean.txt --protect login.example.test --strict
@@ -127,7 +127,7 @@ Hosts markers are `0.0.0.0`, `127.0.0.1`, `::`, `::1`, `0` and `255.255.255.255`
 
 - **Errors** include malformed names or rules, conflicting blocks and exceptions for the same name, a list with no accepted blocks, and breaches of either comparison limit. Broad rules covering a public suffix fail even when written as exceptions.
 - **Warnings** include duplicate names on the same side, unsupported filter syntax, and hosts redirects. URL patterns, rule modifiers, cosmetic filters and non-reject routes are outside the supported subset. Conditional directives are flagged and lines inside them are evaluated individually. Use strict mode when unsupported syntax should stop the build.
-- **Protection** covers the bundled [Public Suffix List](https://github.com/Kswami3/netblock-validator/blob/v0.1.0/NOTICE.md), including private registrations, plus [selected essential hosts, subtrees and shared service roots](https://github.com/Kswami3/netblock-validator/blob/v0.1.0/netblock_validator/_protected.py). The snapshot can age. Review it when releasing. A passing check cannot guarantee every service will work.
+- **Protection** covers the bundled [Public Suffix List](https://github.com/Kswami3/netblock-validator/blob/v0.2.0/NOTICE.md), including private registrations, plus [selected essential hosts, subtrees and shared service roots](https://github.com/Kswami3/netblock-validator/blob/v0.2.0/netblock_validator/_protected.py). The snapshot can age. Review it when releasing. A passing check cannot guarantee every service will work.
 - **Counting** uses distinct accepted block names. Conflicts and rejected names are excluded. Exceptions are counted separately. The comparison checks names, so it does not simulate engine-specific subdomain matching, precedence or traffic. A baseline with errors prevents comparison and fails validation.
 - **Limits** are 64 MiB per list, 64 KiB per line including line endings, and one million distinct accepted names per list. Use UTF-8 with an optional initial BOM. Reports may contain names and up to five added and removed examples. Keep reports from private lists out of public logs.
 
@@ -153,9 +153,9 @@ Strings are list contents. For large inputs, pass open text files or other itera
 
 ## GitHub Actions
 
-For a plain hosts file, copy the [complete pull request workflow](examples/hosts-pull-request.yml) to `.github/workflows/hosts.yml`. It compares `lists/hosts.txt` with the file at the PR base commit and fails if that file is missing. For a new list, start with just the validation step after checkout and Python setup, omitting `baseline` and `max-removed`. Add the comparison once the list is on the base branch.
+For a plain hosts file, copy the [complete pull request workflow](https://github.com/Kswami3/netblock-validator/blob/main/examples/hosts-pull-request.yml) to `.github/workflows/hosts.yml`. It compares `lists/hosts.txt` with the file at the PR base commit and fails if that file is missing. For a new list, start with just the validation step after checkout and Python setup, omitting `baseline` and `max-removed`. Add the comparison once the list is on the base branch.
 
-Try the workflow on a test PR before making the `validate` job a required check. Use a public synthetic list because findings can appear in logs. For example, run these commands in an empty directory with Validator 0.1.0 installed:
+Try the workflow on a test PR before making the `validate` job a required check. Use a public synthetic list because findings can appear in logs. For example, run these commands in an empty directory with Validator 0.2.0 installed:
 
 ```sh
 for n in 1 2 3 4 5 6 7 8 9 10; do
@@ -171,13 +171,13 @@ python -m netblock_validator replaced.txt --baseline before.txt --max-removed 10
 The addition passes with 11 entries and no removals. The replacement fails with 10 entries because it removed two of the original ten (20%).
 
 
-The [composite action](https://github.com/Kswami3/netblock-validator/blob/v0.1.0/action.yml) needs Bash and Python 3.11+ available as `python`. The [CI workflow](https://github.com/Kswami3/netblock-validator/blob/v0.1.0/.github/workflows/ci.yml) demonstrates checkout, Python setup and the local action on Windows and Ubuntu.
+The [composite action](https://github.com/Kswami3/netblock-validator/blob/v0.2.0/action.yml) needs Bash and Python 3.11+ available as `python`. The [CI workflow](https://github.com/Kswami3/netblock-validator/blob/v0.2.0/.github/workflows/ci.yml) demonstrates checkout, Python setup and the local action on Windows and Ubuntu.
 
 In your repository, add a step after checkout and Python setup. Change the candidate and baseline to files in your workspace. For the first check of a list, omit `baseline` and the two percentage limits.
 
 ```yaml
 - name: Validate the proposed list
-  uses: Kswami3/netblock-validator@0603d5a6d0647537f435e564c9225660fa3f85c3 # v0.1.0
+  uses: Kswami3/netblock-validator@v0.2.0
   with:
     candidate: lists/hosts.txt
     baseline: lists/previous.txt
@@ -187,7 +187,7 @@ In your repository, add a step after checkout and Python setup. Change the candi
     format: text
 ```
 
-The example pins the [v0.1.0 commit](https://github.com/Kswami3/netblock-validator/commit/0603d5a6d0647537f435e564c9225660fa3f85c3). The action runs the code at that revision without installing a PyPI package. Use paths relative to the calling repository's checkout. Links resolving outside it and parent-directory references are rejected. The action writes to the job log and fails the step on nonzero exit. Use the CLI directly to save a standalone JSON document. Use read-only repository permissions and avoid exposing secrets to untrusted pull requests.
+For a reproducible check, pin the action to the full commit ID in the [v0.2.0 release notes](https://github.com/Kswami3/netblock-validator/releases/tag/v0.2.0). The action runs the code at that revision without installing a PyPI package. Use paths relative to the calling repository's checkout. Links resolving outside it and parent-directory references are rejected. The action writes to the job log and fails the step on nonzero exit. Use the CLI directly to save a standalone JSON document. Use read-only repository permissions and avoid exposing secrets to untrusted pull requests.
 
 See the [GitHub Marketplace action](https://github.com/marketplace/actions/netblock-validator) and [NetBlock's built-in list check](https://github.com/Kswami3/netblock/blob/09efa21ce0391eab3f806eab8c614550f0cf53c8/.github/workflows/checks.yml) for a working integration.
 
@@ -203,4 +203,4 @@ python -m unittest discover -s tests -v
 
 See the [contributor guide](https://github.com/Kswami3/netblock-validator/blob/main/CONTRIBUTING.md) for test examples and [security reporting](https://github.com/Kswami3/netblock-validator/blob/main/SECURITY.md) for private disclosures.
 
-Code is [MIT licensed](https://github.com/Kswami3/netblock-validator/blob/v0.1.0/LICENSE). The included Public Suffix List retains its [MPL 2.0 license](https://github.com/Kswami3/netblock-validator/blob/v0.1.0/MPL-2.0.txt). See [sources and snapshot details](https://github.com/Kswami3/netblock-validator/blob/v0.1.0/NOTICE.md).
+Code is [MIT licensed](https://github.com/Kswami3/netblock-validator/blob/v0.2.0/LICENSE). The included Public Suffix List retains its [MPL 2.0 license](https://github.com/Kswami3/netblock-validator/blob/v0.2.0/MPL-2.0.txt). See [sources and snapshot details](https://github.com/Kswami3/netblock-validator/blob/v0.2.0/NOTICE.md).
