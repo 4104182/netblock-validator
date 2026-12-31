@@ -109,6 +109,24 @@ class BrowserTests(unittest.TestCase):
             for limit in (0, 1, 2, 3, 4)
         ])
 
+    def test_duplicate_changes(self):
+        old = "a.test\nA.test.\nb.test\nb.test\n@@||ok.test^\n@@||OK.test^"
+        moved = "b.test\n@@||ok.test^\na.test\n||a.test^\n@@||ok.test^\n0.0.0.0 b.test"
+        self.check_parity([
+            (text, {"baseline": baseline, "strict": strict, "maxFindings": limit})
+            for baseline, text in (
+                (old, moved),
+                (old, moved + "\na.test"),
+                (old, "a.test\nb.test"),
+                (old, "a.test\nb.test\nok.test\nok.test"),
+                (old, "a.test\na.test\n@@||a.test^\na.test\nb.test"),
+                (old, "a.test\n" * 120 + "b.test"),
+                (old + "\nbad..test", moved),
+            )
+            for strict in (False, True)
+            for limit in (0, 1, 100)
+        ])
+
     def test_mixed_lists(self):
         rng = random.Random(101)
         pool = [

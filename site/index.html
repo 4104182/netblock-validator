@@ -78,6 +78,7 @@
             <option value="mixed">Mixed rules</option>
             <option value="clean">Clean list</option>
             <option value="swap">Same-size update</option>
+            <option value="duplicates">Duplicate changes</option>
             <option value="custom" disabled>Custom input</option>
           </select><svg class="icon chevron" aria-hidden="true" width="20" height="20"><use href="#i-chevron"/></svg>
         </div>
@@ -166,6 +167,11 @@ print(report.passed)</code><code id="action" hidden>- uses: Kswami3/netblock-val
         <p>Yes. Choose “Same-size update” to see two of ten names replaced. The total stays at ten, but 20% of the old names are gone. In comparison mode the demo checks a 50% net drop limit and starts with a 10% removal limit. The CLI requires <code>--max-removed</code> to enable the second check.</p>
       </details>
       <details>
+        <summary>How are duplicate changes counted? <svg class="icon chevron" aria-hidden="true" width="20" height="20"><use href="#i-chevron"/></svg></summary>
+        <p>Each copy after the first counts as a duplicate. In “Duplicate changes”, the ads rule goes from two copies to three. One duplicate already existed and one is new. The tracker rule goes from two copies to one, resolving one duplicate. Line order doesn’t matter. Blocks and exceptions count separately.</p>
+        <p>Try this breakdown in the demo or on the main branch. Version 0.1.0 shows totals only.</p>
+      </details>
+      <details>
         <summary>Where does my list go? <svg class="icon chevron" aria-hidden="true" width="20" height="20"><use href="#i-chevron"/></svg></summary>
         <p>The demo checks text in memory on your device. It doesn’t upload lists, save them to browser storage or query DNS. Downloaded JSON reports can include domain names. Keep sensitive reports private.</p>
         <p>This demo uses JavaScript and the browser’s international domain handling. Some encoded names can differ from Python. Use the Python package for release decisions, custom protections and larger files.</p>
@@ -179,13 +185,13 @@ print(report.passed)</code><code id="action" hidden>- uses: Kswami3/netblock-val
   <section class="wrap split lower" id="contribute">
     <div>
       <h2>Contribute</h2>
-      <p>Help other maintainers check their lists. Start with a workflow example or take on a change to the validator.</p>
+      <p>Help maintainers check their lists. Pick an open issue or see how contributors added a workflow and improved the report.</p>
       <a href="https://github.com/Kswami3/netblock-validator/blob/main/CONTRIBUTING.md">Contributor guide <svg class="icon right" aria-hidden="true" width="20" height="20"><use href="#i-right"/></svg></a>
     </div>
     <div class="issues">
-      <a href="https://github.com/Kswami3/netblock-validator/issues/1"><span>#1</span> Write a hosts file workflow <svg class="icon external" aria-hidden="true" width="20" height="20"><use href="#i-external"/></svg></a>
-      <a href="https://github.com/Kswami3/netblock-validator/issues/2"><span>#2</span> Flag newly introduced duplicates <svg class="icon external" aria-hidden="true" width="20" height="20"><use href="#i-external"/></svg></a>
       <a href="https://github.com/Kswami3/netblock-validator/issues/3"><span>#3</span> Report counts without exposing domains <svg class="icon external" aria-hidden="true" width="20" height="20"><use href="#i-external"/></svg></a>
+      <a href="https://github.com/Kswami3/netblock-validator/blob/main/examples/hosts-pull-request.yml"><span>YAML</span> View the hosts file workflow <svg class="icon external" aria-hidden="true" width="20" height="20"><use href="#i-external"/></svg></a>
+      <a href="https://github.com/Kswami3/netblock-validator/pull/5"><span>PR&nbsp;#5</span> See how duplicate counts work <svg class="icon external" aria-hidden="true" width="20" height="20"><use href="#i-external"/></svg></a>
     </div>
   </section>
 </main>

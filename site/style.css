@@ -221,7 +221,7 @@ footer .brand{font-size:1rem;margin-right:auto}
   .pill{animation:appear .16s ease-out}
   button,.primary,.github{transition:color .15s,background-color .15s}
   @keyframes settle{from{transform:translateY(-10px)}}
-  @keyframes appear{from{transform:translateY(2px);opacity:.7}}
+  @keyframes appear{from{transform:translateY(2px)}}
 }
 @media(forced-colors:active){
   .switch input{appearance:auto}

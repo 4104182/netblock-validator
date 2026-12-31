@@ -61,13 +61,14 @@ The clean update keeps all ten original domains and adds one block and one excep
 python -m netblock_validator examples/regression.txt --baseline examples/baseline.txt
 ```
 
-The second command exits with code 1. Here is an excerpt from its report.
+The second command exits with code 1. This excerpt shows the report on `main`. The [duplicate breakdown](https://kswami3.github.io/netblock-validator/?example=duplicates#demo) is also in the browser demo. The 0.1.0 package and GitHub Action show totals only.
 
 ```text
 FAIL   Errors: 3   Warnings: 1
 Baseline   10 blocks, 0 exceptions, 0 duplicates, 0 conflicts
 Candidate  3 blocks, 1 exception, 1 duplicate, 0 conflicts
 Change     +0 / -7 blocks, +1 / -0 exceptions
+Duplicates 1 new, 0 existing, 0 resolved
 Net drop   70% (limit 50%)
 Removed    70% of baseline
 
@@ -146,6 +147,8 @@ assert report.comparison.added == 1
 print(report.as_dict())
 ```
 
+When a comparison is available, `comparison.duplicates_new`, `duplicates_existing` and `duplicates_resolved` count extra copies of each normalized rule. Blocks and exceptions are separate. If `ads.example.test` occurs twice in the baseline and three times in the candidate, that is one existing duplicate and one new one, regardless of line order. These counts do not depend on `--max-findings`. Both lists still produce warnings for duplicates, and `--strict` still fails on any warning.
+
 Strings are list contents. For large inputs, pass open text files or other iterables of lines. Invalid arguments and exceeded limits raise `ValueError`. The JSON report includes both summaries, the comparison when available, ordered findings, totals, the configured thresholds and the `passed` decision. Each finding includes source, line where applicable, severity, code, message and optional domain.
 
 ## GitHub Actions
@@ -190,7 +193,7 @@ See the [GitHub Marketplace action](https://github.com/marketplace/actions/netbl
 
 ## Development
 
-New here? [Write a first workflow for a hosts file](https://github.com/Kswami3/netblock-validator/issues/1), help [distinguish new duplicates from existing ones](https://github.com/Kswami3/netblock-validator/issues/2) or [design a counts-only report for CI](https://github.com/Kswami3/netblock-validator/issues/3).
+New here? Help [design a counts-only report for CI](https://github.com/Kswami3/netblock-validator/issues/3). For examples of past contributions, see the [hosts workflow](https://github.com/Kswami3/netblock-validator/pull/4) and [duplicate comparison](https://github.com/Kswami3/netblock-validator/pull/5).
 
 [Browse open issues](https://github.com/Kswami3/netblock-validator/issues) or [report an incorrect result](https://github.com/Kswami3/netblock-validator/issues/new/choose) using synthetic `.test` names. A small example with an expected result helps other maintainers reproduce a problem. Run the Python checks from a checkout with Python 3.11 or later.
 

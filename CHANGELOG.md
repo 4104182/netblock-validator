@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Compare new, existing and resolved duplicate rules in Python, CLI reports and the browser demo (#5).
+- Try the hosts file workflow in `examples/hosts-pull-request.yml` to validate changes against a pull request’s base commit (#4).
+
 ## 0.1.0 · 2026-12-28
 
 - Check plain domains, hosts aliases, Adblock domain rules and exceptions, and Shadowrocket reject rules.

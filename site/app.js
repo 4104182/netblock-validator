@@ -85,6 +85,11 @@ const samples = {
   clean: [names[0], "0.0.0.0 " + names[1], names[2], "||sponsor.example.test^",
     "@@||consent.example.test^"].join("\n"),
   swap: names.slice(2).join("\n"),
+  duplicates: [names[0], names[1], "ADS.EXAMPLE.TEST.", "0.0.0.0 " + names[0]].join("\n"),
+};
+const baselines = {
+  swap: names.slice(0, 10).join("\n"),
+  duplicates: [names[0], names[0], names[1], names[1]].join("\n"),
 };
 const labels = {
   "empty-list": "No usable blocks",
@@ -208,6 +213,10 @@ function render() {
   if (diff) {
     summary.append(node("small", diff.added + " added · " + diff.removed + " removed (" +
       diff.removed_percent + "%) · " + diff.drop_percent + "% net drop"));
+    if (report.candidate.duplicates || report.baseline.duplicates) {
+      summary.append(node("small", "Duplicates · " + diff.duplicates_new + " new · " +
+        diff.duplicates_existing + " existing · " + diff.duplicates_resolved + " resolved"));
+    }
   } else if (report.baseline) {
     summary.append(node("small", "Fix baseline errors to compare the lists."));
   }
@@ -286,10 +295,10 @@ function validate() {
 
 function loadExample(key) {
   sample.value = example = key;
-  lists = { candidate: samples[key], baseline: key === "swap" ? names.slice(0, 10).join("\n") : "" };
+  lists = { candidate: samples[key], baseline: baselines[key] ?? "" };
   limit.value = "10";
   strict.checked = false;
-  compare.checked = key === "swap";
+  compare.checked = Boolean(lists.baseline);
   byId("compareOptions").hidden = !compare.checked;
   showList("candidate");
   validate();
@@ -332,7 +341,8 @@ download.onclick = () => {
 };
 
 if (globalThis.NetBlockDemo) {
-  loadExample("mixed");
+  const preset = new URLSearchParams(location.search).get("example");
+  loadExample(Object.hasOwn(samples, preset) ? preset : "mixed");
   byId("panel").hidden = false;
   byId("fallback").hidden = true;
 } else {
