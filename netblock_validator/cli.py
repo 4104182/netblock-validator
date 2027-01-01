@@ -1,7 +1,9 @@
 """Command-line interface for NetBlock Validator."""
 
 import argparse
+import errno
 import json
+import os
 import stat
 import sys
 from collections.abc import Iterator, Sequence
@@ -71,21 +73,40 @@ def _read(path: str, source: str) -> Iterator[str]:
         return
     if "://" in path or path.replace("\\", "/").startswith("//"):
         raise ValueError(f"Use a local {source} file, not a URL or network path.")
+    flags = (
+        os.O_RDONLY
+        | getattr(os, "O_NONBLOCK", 0)
+        | getattr(os, "O_NOCTTY", 0)
+        | getattr(os, "O_NOFOLLOW", 0)
+        | getattr(os, "O_CLOEXEC", 0)
+    )
     try:
-        file = Path(path)
-        info = file.stat()
+        fd = os.open(path, flags)
+    except FileNotFoundError:
+        raise ValueError(f"Could not find the {source} file.") from None
+    except OSError as exc:
+        if exc.errno == errno.ELOOP:
+            raise ValueError(f"Refusing to read a symlink {source} file.") from None
+        raise ValueError(
+            f"Cannot read the {source} file. Check its path and permissions."
+        ) from None
+    try:
+        info = os.fstat(fd)
         if not stat.S_ISREG(info.st_mode):
             raise ValueError(f"Expected a regular {source} file.")
         if info.st_size > MAX_BYTES:
             raise ValueError(f"{source} exceeds 64 MiB.")
-        with file.open("rb") as stream:
+        with os.fdopen(fd, "rb", closefd=False) as stream:
             yield from _decode(stream)
-    except FileNotFoundError:
-        raise ValueError(f"Could not find the {source} file.") from None
     except OSError:
         raise ValueError(
             f"Cannot read the {source} file. Check its path and permissions."
         ) from None
+    finally:
+        try:
+            os.close(fd)
+        except OSError:
+            pass
 
 
 def _summary(title: str, summary: Summary) -> str:
