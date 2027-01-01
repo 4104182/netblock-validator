@@ -159,5 +159,5 @@ def main(argv: Sequence[str] | None = None) -> int:
     except (OSError, ValueError) as exc:
         print(f"netblock-validator: {exc}", file=sys.stderr)
         return 2
-    print(json.dumps(report.as_dict(), indent=2) if args.format == "json" else _text(report))
+    print(json.dumps(report.as_dict(), indent=2, allow_nan=False) if args.format == "json" else _text(report))
     return 0 if report.passed else 1

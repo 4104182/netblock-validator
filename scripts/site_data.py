@@ -48,7 +48,7 @@ def render() -> str:
         " * Source and notices: https://github.com/Kswami3/netblock-validator/blob/main/NOTICE.md\n"
         f" * Original file SHA-256: {hashlib.sha256(psl).hexdigest()}\n"
         f" * Other rules and diagnostics:\n{license_text}\n */\n"
-        f"globalThis.NetBlockRules = {json.dumps(data, indent=2, sort_keys=True)};\n"
+        f"globalThis.NetBlockRules = {json.dumps(data, indent=2, sort_keys=True, allow_nan=False)};\n"
     )
 
 
