@@ -13,9 +13,22 @@ from netblock_validator import __version__, parser, policy
 OUTPUT = ROOT / "site" / "rules.js"
 
 
+MAX_READ_BYTES = 16 * 1024 * 1024
+
+
+def _read_bounded_bytes(path: Path) -> bytes:
+    if path.is_symlink():
+        raise OSError(f"refusing symlink: {path}")
+    with path.open("rb") as f:
+        data = f.read(MAX_READ_BYTES + 1)
+    if len(data) > MAX_READ_BYTES:
+        raise ValueError(f"file exceeds {MAX_READ_BYTES} bytes: {path}")
+    return data
+
+
 def render() -> str:
-    psl = (ROOT / "netblock_validator/public_suffix_list.dat").read_bytes()
-    license_text = (ROOT / "LICENSE").read_text(encoding="utf-8").strip()
+    psl = _read_bounded_bytes(ROOT / "netblock_validator/public_suffix_list.dat")
+    license_text = _read_bounded_bytes(ROOT / "LICENSE").decode("utf-8").strip()
     suffixes, wildcards, exceptions = policy._suffix_rules()
     groups = {
         "sinks": parser._SINKS,
@@ -56,7 +69,7 @@ if __name__ == "__main__":
     args = argparse.ArgumentParser(description=__doc__)
     args.add_argument("--check", action="store_true", help="Fail if site/rules.js is stale.")
     if args.parse_args().check:
-        if not OUTPUT.is_file() or OUTPUT.read_text(encoding="utf-8") != render():
+        if not OUTPUT.is_file() or _read_bounded_bytes(OUTPUT).decode("utf-8") != render():
             sys.exit("Run python scripts/site_data.py to refresh site/rules.js")
     else:
         OUTPUT.parent.mkdir(exist_ok=True)
