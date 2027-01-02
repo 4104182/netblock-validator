@@ -1,8 +1,11 @@
 """Export the package's offline rules for the browser demo. No network access."""
 
 import argparse
+import errno
 import hashlib
 import json
+import os
+import stat
 import sys
 from pathlib import Path
 
@@ -18,8 +21,27 @@ MAX_READ_BYTES = 16 * 1024 * 1024
 
 def _read_bounded_bytes(path: Path) -> bytes:
     if path.is_symlink():
-        raise OSError(f"refusing symlink: {path}")
-    with path.open("rb") as f:
+        raise OSError(errno.ELOOP, f"refusing symlink: {path}")
+    flags = (
+        os.O_RDONLY
+        | getattr(os, "O_NOFOLLOW", 0)
+        | getattr(os, "O_NONBLOCK", 0)
+        | getattr(os, "O_BINARY", 0)
+    )
+    try:
+        fd = os.open(path, flags)
+    except OSError as exc:
+        if exc.errno == errno.ELOOP:
+            raise OSError(errno.ELOOP, f"refusing symlink: {path}") from exc
+        raise
+    try:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            raise OSError(f"not a regular file: {path}")
+        f = os.fdopen(fd, "rb")
+    except BaseException:
+        os.close(fd)
+        raise
+    with f:
         data = f.read(MAX_READ_BYTES + 1)
     if len(data) > MAX_READ_BYTES:
         raise ValueError(f"file exceeds {MAX_READ_BYTES} bytes: {path}")
